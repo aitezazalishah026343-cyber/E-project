@@ -1,5 +1,5 @@
 <?php
-require_once "config/db.php";
+include "config/db.php";
 
 $pageTitle = "Albums - SOUND Entertainment";
 $basePath = "";
@@ -11,7 +11,7 @@ $sql = "SELECT al.*, a.artist_name,
         LEFT JOIN artists a ON al.artist_id = a.id
         ORDER BY al.id DESC";
 
-$result = $conn->query($sql);
+$result = mysqli_query($conn, $sql);
 ?>
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
@@ -23,12 +23,12 @@ $result = $conn->query($sql);
 </div>
 
 <div class="row g-4">
-    <?php if ($result && $result->num_rows > 0): ?>
-        <?php while ($album = $result->fetch_assoc()): ?>
+    <?php if ($result && mysqli_num_rows($result) > 0) { ?>
+        <?php while ($album = mysqli_fetch_array($result)) { ?>
             <?php $cover = !empty($album['cover_image']) ? $album['cover_image'] : 'assets/images/album-placeholder.svg'; ?>
             <div class="col-md-6 col-lg-4">
                 <div class="card card-item h-100 d-flex flex-column">
-                    <a href="album_details.php?id=<?= (int)$album['id'] ?>">
+                    <a href="album_details.php?id=<?= $album['id'] ?>">
                         <img src="<?= e($cover) ?>" class="card-img-top" alt="<?= e($album['album_name']) ?>">
                     </a>
 
@@ -36,29 +36,29 @@ $result = $conn->query($sql);
                         <h5 class="card-title mb-2"><?= e($album['album_name']) ?></h5>
                         <p class="text-muted small mb-3">
                             Artist:
-                            <?php if (!empty($album['artist_id']) && !empty($album['artist_name'])): ?>
-                                <a href="artist_details.php?id=<?= (int)$album['artist_id'] ?>" class="link-accent">
+                            <?php if (!empty($album['artist_id']) && !empty($album['artist_name'])) { ?>
+                                <a href="artist_details.php?id=<?= $album['artist_id'] ?>" class="link-accent">
                                     <?= e($album['artist_name']) ?>
                                 </a>
-                            <?php else: ?>
-                                <?= e($album['artist_name'] ?? 'Unknown') ?>
-                            <?php endif; ?>
+                            <?php } else { ?>
+                                <?= e(isset($album['artist_name']) ? $album['artist_name'] : 'Unknown') ?>
+                            <?php } ?>
                             <br>
-                            Year: <?= e($album['release_year'] ?: 'N/A') ?> &middot; <?= (int)$album['total_songs'] ?> tracks
+                            Year: <?= e(!empty($album['release_year']) ? $album['release_year'] : 'N/A') ?> &middot; <?= $album['total_songs'] ?> tracks
                         </p>
 
-                        <a href="album_details.php?id=<?= (int)$album['id'] ?>" class="btn btn-primary mt-auto w-100">
+                        <a href="album_details.php?id=<?= $album['id'] ?>" class="btn btn-primary mt-auto w-100">
                             Explore Album
                         </a>
                     </div>
                 </div>
             </div>
-        <?php endwhile; ?>
-    <?php else: ?>
+        <?php } ?>
+    <?php } else { ?>
         <div class="col-12">
             <div class="card p-5 text-center text-muted">No albums added yet.</div>
         </div>
-    <?php endif; ?>
+    <?php } ?>
 </div>
 
 <?php include "includes/footer.php"; ?>

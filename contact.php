@@ -1,10 +1,12 @@
 <?php
-require_once "config/db.php";
-require_once "includes/helpers.php";
+include "config/db.php";
+include "includes/helpers.php";
 
 $settings = getSiteSettings($conn);
-$siteName = $settings['site_name'] ?? 'SOUND Entertainment';
-$contactEmail = $settings['contact_email'] ?? 'admin@sound.com';
+$siteName = isset($settings['site_name']) ? $settings['site_name'] : 'SOUND Entertainment';
+$contactEmail = isset($settings['contact_email']) ? $settings['contact_email'] : 'admin@sound.com';
+$contactSubtitle = isset($settings['contact_subtitle']) ? $settings['contact_subtitle'] : 'Questions, artist submissions, or feedback? Send us a note below.';
+$supportHours = isset($settings['support_hours']) ? $settings['support_hours'] : 'Monday - Saturday, 9:00 AM - 6:00 PM';
 
 $pageTitle = "Contact - " . $siteName;
 $basePath = "";
@@ -17,43 +19,43 @@ $email = "";
 $subject = "";
 $messageText = "";
 
-if (isset($_SESSION['fName'], $_SESSION['lName']) && $_SERVER["REQUEST_METHOD"] !== "POST") {
-    $name = trim($_SESSION['fName'] . ' ' . $_SESSION['lName']);
-    $email = $_SESSION['email'] ?? '';
+if (isset($_SESSION['fName'], $_SESSION['lName']) && !isset($_POST['submit'])) {
+    $name = $_SESSION['fName'] . ' ' . $_SESSION['lName'];
+    $email = isset($_SESSION['email']) ? $_SESSION['email'] : '';
 }
 
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $name = trim($_POST['name'] ?? '');
-    $email = trim($_POST['email'] ?? '');
-    $subject = trim($_POST['subject'] ?? '');
-    $messageText = trim($_POST['message'] ?? '');
+if (isset($_POST['submit'])) {
+    $name = isset($_POST['name']) ? $_POST['name'] : '';
+    $email = isset($_POST['email']) ? $_POST['email'] : '';
+    $subject = isset($_POST['subject']) ? $_POST['subject'] : '';
+    $messageText = isset($_POST['message']) ? $_POST['message'] : '';
 
     if (
-        $name === '' || strlen($name) > 100 ||
+        $name == '' || strlen($name) > 100 ||
         !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 150 ||
-        $subject === '' || strlen($subject) > 200 ||
-        $messageText === ''
+        $subject == '' || strlen($subject) > 200 ||
+        $messageText == ''
     ) {
         $message = "Please fill in all fields with a valid email address.";
         $messageType = "danger";
     } else {
-        $stmt = $conn->prepare("INSERT INTO contact_messages (name, email, subject, message) VALUES (?, ?, ?, ?)");
-        if ($stmt) {
-            $stmt->bind_param("ssss", $name, $email, $subject, $messageText);
-            if ($stmt->execute()) {
-                $message = "Thanks! Your message has been sent.";
-                $messageType = "success";
-                $name = "";
-                $email = "";
-                $subject = "";
-                $messageText = "";
-            } else {
-                $message = "Could not send your message. Please try again.";
-                $messageType = "danger";
-            }
-            $stmt->close();
+        $safeName = mysqli_real_escape_string($conn, $name);
+        $safeEmail = mysqli_real_escape_string($conn, $email);
+        $safeSubject = mysqli_real_escape_string($conn, $subject);
+        $safeMessage = mysqli_real_escape_string($conn, $messageText);
+
+        $insertQuery = "INSERT INTO contact_messages (name, email, subject, message) VALUES ('$safeName', '$safeEmail', '$safeSubject', '$safeMessage')";
+        $res = mysqli_query($conn, $insertQuery);
+
+        if ($res) {
+            $message = "Thanks! Your message has been sent.";
+            $messageType = "success";
+            $name = "";
+            $email = "";
+            $subject = "";
+            $messageText = "";
         } else {
-            $message = "Database error. Please try again later.";
+            $message = "Could not send your message. Please try again.";
             $messageType = "danger";
         }
     }
@@ -62,7 +64,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 <div class="hero-banner py-4 px-4">
     <h1 class="mb-2">Contact Us</h1>
-    <p class="mb-0">Questions, artist submissions, or feedback? Send us a note below.</p>
+    <p class="mb-0"><?= e($contactSubtitle) ?></p>
 </div>
 
 <div class="row g-4">
@@ -80,7 +82,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             <div class="mb-4">
                 <div class="text-muted small">Support Hours</div>
-                <div>Monday &ndash; Saturday, 9:00 AM &ndash; 6:00 PM</div>
+                <div><?= e($supportHours) ?></div>
             </div>
 
             <div class="d-flex flex-wrap gap-2 mt-auto">
@@ -95,9 +97,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <div class="card p-4">
             <h4 class="mb-3">Send a Message</h4>
 
-            <?php if ($message !== ''): ?>
+            <?php if ($message != '') { ?>
                 <div class="alert alert-<?= e($messageType) ?>"><?= e($message) ?></div>
-            <?php endif; ?>
+            <?php } ?>
 
             <form method="POST" action="contact.php">
                 <div class="row g-3">
@@ -126,7 +128,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     </div>
 
                     <div class="col-12 d-flex flex-wrap gap-2 mt-2">
-                        <button type="submit" class="btn btn-primary px-4">Send Message</button>
+                        <button type="submit" name="submit" class="btn btn-primary px-4">Send Message</button>
                         <a href="index.php" class="btn btn-outline-light px-4">Back to Home</a>
                     </div>
                 </div>

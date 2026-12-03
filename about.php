@@ -1,10 +1,12 @@
 <?php
-require_once "config/db.php";
-require_once "includes/helpers.php";
+include "config/db.php";
+include "includes/helpers.php";
 
 $settings = getSiteSettings($conn);
-$siteName = $settings['site_name'] ?? 'SOUND Entertainment';
-$description = $settings['site_description'] ?? 'Your destination for music and videos.';
+$siteName = isset($settings['site_name']) ? $settings['site_name'] : 'SOUND Entertainment';
+$description = isset($settings['site_description']) ? $settings['site_description'] : 'Your destination for music and videos.';
+$whoWeAre = isset($settings['about_who_we_are']) ? $settings['about_who_we_are'] : 'SOUND Entertainment brings songs, music videos, artists, and albums together in a straightforward platform built for everyday listeners.';
+$ourGoal = isset($settings['about_our_goal']) ? $settings['about_our_goal'] : 'Make it easy to browse music and videos by artist, album, release year, genre, and language, and let listeners share honest ratings and reviews.';
 
 $pageTitle = "About - " . $siteName;
 $basePath = "";
@@ -25,18 +27,14 @@ include "includes/header.php";
     <div class="col-md-6">
         <div class="card p-4 h-100">
             <h4 class="mb-2">Who We Are</h4>
-            <p class="text-muted mb-0">
-                SOUND Entertainment brings songs, music videos, artists, and albums together in a straightforward platform built for everyday listeners.
-            </p>
+            <p class="text-muted mb-0"><?= e($whoWeAre) ?></p>
         </div>
     </div>
 
     <div class="col-md-6">
         <div class="card p-4 h-100">
             <h4 class="mb-2">Our Goal</h4>
-            <p class="text-muted mb-0">
-                Make it easy to browse music and videos by artist, album, release year, genre, and language, and let listeners share honest ratings and reviews.
-            </p>
+            <p class="text-muted mb-0"><?= e($ourGoal) ?></p>
         </div>
     </div>
 

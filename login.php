@@ -1,32 +1,34 @@
 <?php
 session_start();
-require_once "config/db.php";
-require_once "includes/helpers.php";
+include "config/db.php";
+include "includes/helpers.php";
 
 if (isset($_SESSION['role'])) {
-    header("Location: " . ($_SESSION['role'] === 'admin' ? "admin/dashboard.php" : "index.php"));
-    exit;
+    if ($_SESSION['role'] == 'admin') {
+        header("Location: admin/dashboard.php");
+    } else {
+        header("Location: index.php");
+    }
+    die();
 }
 
 $error = "";
 $email = "";
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $email = trim($_POST['email'] ?? '');
-    $password = $_POST['password'] ?? '';
+if (isset($_POST['submit'])) {
+    $email = isset($_POST['email']) ? $_POST['email'] : '';
+    $password = isset($_POST['password']) ? $_POST['password'] : '';
 
-    $stmt = $conn->prepare(
+    $safeEmail = mysqli_real_escape_string($conn, $email);
+    $res = mysqli_query(
+        $conn,
         "SELECT id, user_id, first_name, last_name, email, password, role
-         FROM users WHERE email = ? LIMIT 1"
+         FROM users WHERE email = '$safeEmail' LIMIT 1"
     );
 
-    if ($stmt) {
-        $stmt->bind_param("s", $email);
-        $stmt->execute();
-        $user = $stmt->get_result()->fetch_assoc();
-        $stmt->close();
-
-        if ($user && password_verify($password, $user['password'])) {
+    if ($res && mysqli_num_rows($res) > 0) {
+        $user = mysqli_fetch_array($res);
+        if (password_verify($password, $user['password'])) {
             session_regenerate_id(true);
 
             $_SESSION['user_id'] = $user['id'];
@@ -36,13 +38,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['email'] = $user['email'];
             $_SESSION['role'] = $user['role'];
 
-            header("Location: " . ($user['role'] === 'admin' ? "admin/dashboard.php" : "index.php"));
-            exit;
+            if ($user['role'] == 'admin') {
+                header("Location: admin/dashboard.php");
+            } else {
+                header("Location: index.php");
+            }
+            die();
         } else {
             $error = "Invalid email or password.";
         }
     } else {
-        $error = "Unable to log in right now.";
+        $error = "Invalid email or password.";
     }
 }
 
@@ -57,13 +63,13 @@ include "includes/header.php";
             <h2 class="fw-bold mb-1 text-center">Sign In</h2>
             <p class="text-muted small text-center mb-4">Log in to your SOUND account</p>
 
-            <?php if (isset($_GET['registered'])): ?>
+            <?php if (isset($_GET['registered'])) { ?>
                 <div class="alert alert-success">Account created. You can log in now.</div>
-            <?php endif; ?>
+            <?php } ?>
 
-            <?php if ($error): ?>
+            <?php if ($error) { ?>
                 <div class="alert alert-danger"><?= e($error) ?></div>
-            <?php endif; ?>
+            <?php } ?>
 
             <form method="POST" action="login.php">
                 <div class="mb-3">
@@ -78,7 +84,7 @@ include "includes/header.php";
                            placeholder="Your password" required>
                 </div>
 
-                <button type="submit" class="btn btn-primary w-100 py-2">Login</button>
+                <button type="submit" name="submit" class="btn btn-primary w-100 py-2">Login</button>
             </form>
 
             <p class="text-center text-muted small mt-4 mb-0">

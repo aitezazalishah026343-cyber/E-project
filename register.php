@@ -1,11 +1,15 @@
 <?php
 session_start();
-require_once "config/db.php";
-require_once "includes/helpers.php";
+include "config/db.php";
+include "includes/helpers.php";
 
 if (isset($_SESSION['role'])) {
-    header("Location: " . ($_SESSION['role'] === 'admin' ? "admin/dashboard.php" : "index.php"));
-    exit;
+    if ($_SESSION['role'] == 'admin') {
+        header("Location: admin/dashboard.php");
+    } else {
+        header("Location: index.php");
+    }
+    die();
 }
 
 $error = "";
@@ -15,77 +19,61 @@ $email = "";
 $address = "";
 $phone = "";
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $first_name = trim($_POST['first_name'] ?? '');
-    $last_name = trim($_POST['last_name'] ?? '');
-    $email = trim($_POST['email'] ?? '');
-    $address = trim($_POST['address'] ?? '');
-    $phone = trim($_POST['phone'] ?? '');
-    $password = $_POST['password'] ?? '';
+if (isset($_POST['submit'])) {
+    $first_name = isset($_POST['first_name']) ? $_POST['first_name'] : '';
+    $last_name = isset($_POST['last_name']) ? $_POST['last_name'] : '';
+    $email = isset($_POST['email']) ? $_POST['email'] : '';
+    $address = isset($_POST['address']) ? $_POST['address'] : '';
+    $phone = isset($_POST['phone']) ? $_POST['phone'] : '';
+    $password = isset($_POST['password']) ? $_POST['password'] : '';
 
-    if (
-        $first_name === '' || $last_name === '' ||
-        $email === '' || $address === '' ||
-        $phone === '' || $password === ''
-    ) {
-        $error = "All fields are required.";
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    if ($first_name == '' || $last_name == '' || $email == '' || $password == '') {
+        $error = "All required fields must be filled.";
+    } else if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $error = "Enter a valid email address.";
-    } elseif (!preg_match('/^[0-9+\-\s]{7,20}$/', $phone)) {
+    } else if ($phone != '' && !preg_match('/^[0-9+\-\s]{7,20}$/', $phone)) {
         $error = "Enter a valid phone number.";
-    } elseif (strlen($password) < 8) {
+    } else if (strlen($password) < 8) {
         $error = "Password must be at least 8 characters.";
     } else {
-        $check = $conn->prepare("SELECT id FROM users WHERE email = ? LIMIT 1");
-        $check->bind_param("s", $email);
-        $check->execute();
-        $exists = $check->get_result()->num_rows > 0;
-        $check->close();
+        $safeEmail = mysqli_real_escape_string($conn, $email);
+        $check = mysqli_query($conn, "SELECT id FROM users WHERE email = '$safeEmail' LIMIT 1");
 
-        if ($exists) {
+        if ($check && mysqli_num_rows($check) > 0) {
             $error = "This email is already registered.";
         } else {
-            // Auto-generate unique user_id starting with "user_"
-            $res = $conn->query("SELECT COALESCE(MAX(id), 0) + 1 AS next_id FROM users");
-            $num = $res ? (int)$res->fetch_assoc()['next_id'] : 1;
+            $res = mysqli_query($conn, "SELECT COALESCE(MAX(id), 0) + 1 AS next_id FROM users");
+            $num = 1;
+            if ($res) {
+                $numRow = mysqli_fetch_array($res);
+                $num = $numRow['next_id'];
+            }
 
             do {
                 $user_id = "user_" . $num;
-                $chk = $conn->prepare("SELECT id FROM users WHERE user_id = ? LIMIT 1");
-                $chk->bind_param("s", $user_id);
-                $chk->execute();
-                $taken = $chk->get_result()->num_rows > 0;
-                $chk->close();
+                $chk = mysqli_query($conn, "SELECT id FROM users WHERE user_id = '$user_id' LIMIT 1");
+                $taken = ($chk && mysqli_num_rows($chk) > 0);
                 $num++;
             } while ($taken);
 
             $hashed = password_hash($password, PASSWORD_DEFAULT);
             $role = "user";
 
-            $stmt = $conn->prepare(
-                "INSERT INTO users (user_id, first_name, last_name, email, password, address, phone, role)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
-            );
-            $stmt->bind_param("ssssssss", $user_id, $first_name, $last_name, $email, $hashed, $address, $phone, $role);
+            $safeFirst = mysqli_real_escape_string($conn, $first_name);
+            $safeLast = mysqli_real_escape_string($conn, $last_name);
+            $safeAddress = mysqli_real_escape_string($conn, $address);
+            $safePhone = mysqli_real_escape_string($conn, $phone);
+            $safeHashed = mysqli_real_escape_string($conn, $hashed);
 
-            if ($stmt->execute()) {
-                $newId = $stmt->insert_id;
-                $stmt->close();
+            $insertQuery = "INSERT INTO users (user_id, first_name, last_name, email, password, address, phone, role)
+                            VALUES ('$user_id', '$safeFirst', '$safeLast', '$safeEmail', '$safeHashed', '$safeAddress', '$safePhone', '$role')";
 
-                session_regenerate_id(true);
-                $_SESSION['user_id'] = $newId;
-                $_SESSION['user_code'] = $user_id;
-                $_SESSION['fName'] = $first_name;
-                $_SESSION['lName'] = $last_name;
-                $_SESSION['email'] = $email;
-                $_SESSION['role'] = $role;
-
-                header("Location: index.php?registered=1");
-                exit;
+            if (mysqli_query($conn, $insertQuery)) {
+                header("Location: login.php?registered=1");
+                die();
             } else {
                 $error = "Registration failed. Please try again.";
             }
-            $stmt->close();
         }
     }
 }
@@ -101,9 +89,9 @@ include "includes/header.php";
             <h2 class="fw-bold mb-1 text-center">Create Account</h2>
             <p class="text-muted small text-center mb-4">Join SOUND to rate music and write reviews</p>
 
-            <?php if ($error): ?>
+            <?php if ($error) { ?>
                 <div class="alert alert-danger"><?= e($error) ?></div>
-            <?php endif; ?>
+            <?php } ?>
 
             <form method="POST" action="register.php">
                 <div class="row g-3">
@@ -124,14 +112,15 @@ include "includes/header.php";
                     </div>
 
                     <div class="col-md-6">
-                        <label class="form-label">Phone *</label>
-                        <input type="tel" name="phone" class="form-control" required
-                               placeholder="0300 0000000" value="<?= e($phone) ?>">
+                        <label class="form-label">Phone</label>
+                        <input type="text" name="phone" class="form-control"
+                               placeholder="Optional" value="<?= e($phone) ?>">
                     </div>
 
                     <div class="col-12">
-                        <label class="form-label">Address *</label>
-                        <textarea name="address" class="form-control" rows="2" required><?= e($address) ?></textarea>
+                        <label class="form-label">Address</label>
+                        <input type="text" name="address" class="form-control"
+                               placeholder="Optional" value="<?= e($address) ?>">
                     </div>
 
                     <div class="col-12">
@@ -140,7 +129,7 @@ include "includes/header.php";
                     </div>
 
                     <div class="col-12 mt-3">
-                        <button type="submit" class="btn btn-primary w-100 py-2">Create Account</button>
+                        <button type="submit" name="submit" class="btn btn-primary w-100 py-2">Create Account</button>
                     </div>
                 </div>
             </form>
