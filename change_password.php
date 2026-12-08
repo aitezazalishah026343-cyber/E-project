@@ -7,16 +7,28 @@ $message = "";
 $messageType = "danger";
 
 if (isset($_POST['submit'])) {
-    $currentPassword = isset($_POST['current_password']) ? $_POST['current_password'] : '';
-    $newPassword = isset($_POST['new_password']) ? $_POST['new_password'] : '';
-    $confirmPassword = isset($_POST['confirm_password']) ? $_POST['confirm_password'] : '';
+    $currentPassword = '';
+    if (isset($_POST['current_password'])) {
+        $currentPassword = $_POST['current_password'];
+    }
+    $newPassword = '';
+    if (isset($_POST['new_password'])) {
+        $newPassword = $_POST['new_password'];
+    }
+    $confirmPassword = '';
+    if (isset($_POST['confirm_password'])) {
+        $confirmPassword = $_POST['confirm_password'];
+    }
 
     if ($currentPassword == '' || strlen($newPassword) < 8 || $newPassword != $confirmPassword) {
         $message = "New password must be at least 8 characters and match the confirmation.";
     } else {
         $userId = $_SESSION['user_id'];
         $res = mysqli_query($conn, "SELECT password FROM users WHERE id = '$userId'");
-        $user = $res ? mysqli_fetch_array($res) : false;
+        $user = false;
+        if ($res) {
+            $user = mysqli_fetch_array($res);
+        }
 
         if ($user && password_verify($currentPassword, $user['password'])) {
             $hashed = mysqli_real_escape_string($conn, password_hash($newPassword, PASSWORD_DEFAULT));
@@ -38,7 +50,11 @@ if (isset($_POST['submit'])) {
 $isAdmin = (isset($_SESSION['role']) && $_SESSION['role'] == 'admin');
 $pageTitle = "Change Password - SOUND";
 $basePath = "";
-$activePage = $isAdmin ? "dashboard" : "account";
+if ($isAdmin) {
+    $activePage = "dashboard";
+} else {
+    $activePage = "account";
+}
 include "includes/header.php";
 ?>
 

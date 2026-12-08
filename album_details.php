@@ -1,9 +1,12 @@
 <?php
 include "config/db.php";
 
-$id = isset($_GET['id']) && is_numeric($_GET['id']) ? $_GET['id'] : 0;
-$album = false;
+$id = 0;
+if (isset($_GET['id']) && is_numeric($_GET['id'])) {
+    $id = $_GET['id'];
+}
 
+$album = false;
 if ($id > 0) {
     $res = mysqli_query(
         $conn,
@@ -17,11 +20,11 @@ if ($id > 0) {
     }
 }
 
-$pageTitle = $album ? ($album['album_name'] . " - SOUND") : "Not Found - SOUND";
-$basePath = "";
-if (!$album) {
-    http_response_code(404);
+$pageTitle = "Not Found - SOUND";
+if ($album) {
+    $pageTitle = $album['album_name'] . " - SOUND";
 }
+$basePath = "";
 include "includes/header.php";
 
 if (!$album) {
@@ -35,8 +38,21 @@ if (!$album) {
 } else {
     $songs = mysqli_query($conn, "SELECT * FROM music WHERE album_id = '$id' ORDER BY title ASC");
     $videos = mysqli_query($conn, "SELECT * FROM videos WHERE album_id = '$id' ORDER BY title ASC");
-    $cover = !empty($album['cover_image']) ? $album['cover_image'] : 'assets/images/album-placeholder.svg';
-    $songCount = $songs ? mysqli_num_rows($songs) : 0;
+
+    $cover = "assets/images/album-placeholder.svg";
+    if (isset($album['cover_image']) && $album['cover_image'] != '') {
+        $cover = $album['cover_image'];
+    }
+
+    $songCount = 0;
+    if ($songs) {
+        $songCount = mysqli_num_rows($songs);
+    }
+
+    $releaseYear = "N/A";
+    if (isset($album['release_year']) && $album['release_year'] != '') {
+        $releaseYear = $album['release_year'];
+    }
 ?>
 
 <div class="mb-4">
@@ -46,21 +62,21 @@ if (!$album) {
 <div class="card p-4 mb-5">
     <div class="row g-4 align-items-center">
         <div class="col-md-3 text-center">
-            <img src="<?= e($cover) ?>" class="rounded img-fluid"
-                 style="width:200px;height:200px;object-fit:cover" alt="<?= e($album['album_name']) ?>">
+            <img src="<?php echo $cover; ?>" class="rounded img-fluid"
+                 style="width:200px;height:200px;object-fit:cover" alt="<?php echo $album['album_name']; ?>">
         </div>
         <div class="col-md-9">
-            <h1 class="fw-bold mb-2"><?= e($album['album_name']) ?></h1>
+            <h1 class="fw-bold mb-2"><?php echo $album['album_name']; ?></h1>
             <p class="text-muted mb-1">
                 Artist:
-                <?php if (!empty($album['artist_id']) && !empty($album['artist_name'])) { ?>
-                    <a href="artist_details.php?id=<?= $album['artist_id'] ?>" class="link-accent"><?= e($album['artist_name']) ?></a>
+                <?php if (isset($album['artist_id']) && $album['artist_id'] != '' && isset($album['artist_name']) && $album['artist_name'] != '') { ?>
+                    <a href="artist_details.php?id=<?php echo $album['artist_id']; ?>" class="link-accent"><?php echo $album['artist_name']; ?></a>
                 <?php } else { ?>
-                    <?= e(isset($album['artist_name']) ? $album['artist_name'] : 'Unknown') ?>
+                    Unknown
                 <?php } ?>
             </p>
             <p class="text-muted mb-0">
-                Year: <?= e(!empty($album['release_year']) ? $album['release_year'] : 'N/A') ?> &middot; <?= $songCount ?> tracks
+                Year: <?php echo $releaseYear; ?> &middot; <?php echo $songCount; ?> tracks
             </p>
         </div>
     </div>
@@ -76,15 +92,15 @@ if (!$album) {
                 <div class="card p-3 h-100">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <h5 class="mb-0">
-                            <a href="music_details.php?id=<?= $song['id'] ?>"><?= e($song['title']) ?></a>
+                            <a href="music_details.php?id=<?php echo $song['id']; ?>"><?php echo $song['title']; ?></a>
                         </h5>
-                        <a href="music_details.php?id=<?= $song['id'] ?>" class="btn btn-outline-accent btn-sm">
+                        <a href="music_details.php?id=<?php echo $song['id']; ?>" class="btn btn-outline-accent btn-sm">
                             Details
                         </a>
                     </div>
-                    <?php if (!empty($song['music_file'])) { ?>
+                    <?php if (isset($song['music_file']) && $song['music_file'] != '') { ?>
                         <audio controls preload="none" class="w-100">
-                            <source src="<?= e($song['music_file']) ?>">
+                            <source src="<?php echo $song['music_file']; ?>">
                         </audio>
                     <?php } ?>
                 </div>
@@ -97,13 +113,18 @@ if (!$album) {
     <h3 class="section-heading mb-3">Album Videos</h3>
     <div class="row g-4">
         <?php while ($video = mysqli_fetch_array($videos)) { ?>
-            <?php $thumb = !empty($video['thumbnail']) ? $video['thumbnail'] : 'assets/images/video-placeholder.svg'; ?>
+            <?php
+            $thumb = "assets/images/video-placeholder.svg";
+            if (isset($video['thumbnail']) && $video['thumbnail'] != '') {
+                $thumb = $video['thumbnail'];
+            }
+            ?>
             <div class="col-md-6 col-lg-4">
                 <div class="card card-item h-100">
-                    <img src="<?= e($thumb) ?>" class="card-img-top" alt="<?= e($video['title']) ?>">
+                    <img src="<?php echo $thumb; ?>" class="card-img-top" alt="<?php echo $video['title']; ?>">
                     <div class="card-body d-flex flex-column">
-                        <h5 class="card-title"><?= e($video['title']) ?></h5>
-                        <a href="video_details.php?id=<?= $video['id'] ?>" class="btn btn-primary btn-sm mt-auto">
+                        <h5 class="card-title"><?php echo $video['title']; ?></h5>
+                        <a href="video_details.php?id=<?php echo $video['id']; ?>" class="btn btn-primary btn-sm mt-auto">
                             Watch Video
                         </a>
                     </div>

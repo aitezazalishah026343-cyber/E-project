@@ -3,10 +3,26 @@ include "config/db.php";
 include "includes/helpers.php";
 
 $settings = getSiteSettings($conn);
-$siteName = isset($settings['site_name']) ? $settings['site_name'] : 'SOUND Entertainment';
-$description = isset($settings['site_description']) ? $settings['site_description'] : 'Your destination for music and videos.';
-$whoWeAre = isset($settings['about_who_we_are']) ? $settings['about_who_we_are'] : 'SOUND Entertainment brings songs, music videos, artists, and albums together in a straightforward platform built for everyday listeners.';
-$ourGoal = isset($settings['about_our_goal']) ? $settings['about_our_goal'] : 'Make it easy to browse music and videos by artist, album, release year, genre, and language, and let listeners share honest ratings and reviews.';
+
+$siteName = "SOUND Entertainment";
+if (isset($settings['site_name']) && $settings['site_name'] != "") {
+    $siteName = $settings['site_name'];
+}
+
+$description = "Your destination for music and videos.";
+if (isset($settings['site_description']) && $settings['site_description'] != "") {
+    $description = $settings['site_description'];
+}
+
+$whoWeAre = "SOUND Entertainment brings songs, music videos, artists, and albums together in a straightforward platform built for everyday listeners.";
+if (isset($settings['about_who_we_are']) && $settings['about_who_we_are'] != "") {
+    $whoWeAre = $settings['about_who_we_are'];
+}
+
+$ourGoal = "Make it easy to browse music and videos by artist, album, release year, genre, and language, and let listeners share honest ratings and reviews.";
+if (isset($settings['about_our_goal']) && $settings['about_our_goal'] != "") {
+    $ourGoal = $settings['about_our_goal'];
+}
 
 $pageTitle = "About - " . $siteName;
 $basePath = "";
@@ -14,8 +30,8 @@ include "includes/header.php";
 ?>
 
 <div class="hero-banner">
-    <h1 class="mb-3">About <?= e($siteName) ?></h1>
-    <p class="mb-4"><?= e($description) ?></p>
+    <h1 class="mb-3">About <?php echo $siteName; ?></h1>
+    <p class="mb-4"><?php echo $description; ?></p>
     <div class="d-flex flex-wrap gap-2">
         <a href="music.php" class="btn btn-primary px-4">Explore Music</a>
         <a href="videos.php" class="btn btn-outline-light px-4">Watch Videos</a>
@@ -27,14 +43,14 @@ include "includes/header.php";
     <div class="col-md-6">
         <div class="card p-4 h-100">
             <h4 class="mb-2">Who We Are</h4>
-            <p class="text-muted mb-0"><?= e($whoWeAre) ?></p>
+            <p class="text-muted mb-0"><?php echo $whoWeAre; ?></p>
         </div>
     </div>
 
     <div class="col-md-6">
         <div class="card p-4 h-100">
             <h4 class="mb-2">Our Goal</h4>
-            <p class="text-muted mb-0"><?= e($ourGoal) ?></p>
+            <p class="text-muted mb-0"><?php echo $ourGoal; ?></p>
         </div>
     </div>
 

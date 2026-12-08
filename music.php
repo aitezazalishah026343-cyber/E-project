@@ -26,55 +26,64 @@ $result = mysqli_query($conn, $sql);
 <div class="row g-4">
     <?php if ($result && mysqli_num_rows($result) > 0) { ?>
         <?php while ($song = mysqli_fetch_array($result)) { ?>
-            <?php $cover = !empty($song['cover_image']) ? $song['cover_image'] : 'assets/images/music-placeholder.svg'; ?>
+            <?php
+            $cover = "assets/images/music-placeholder.svg";
+            if (isset($song['cover_image']) && $song['cover_image'] != '') {
+                $cover = $song['cover_image'];
+            }
+            $releaseYear = "N/A";
+            if (isset($song['release_year']) && $song['release_year'] != '') {
+                $releaseYear = $song['release_year'];
+            }
+            ?>
             <div class="col-md-6 col-lg-4">
                 <div class="card card-item h-100 d-flex flex-column">
-                    <a href="music_details.php?id=<?= $song['id'] ?>">
-                        <img src="<?= e($cover) ?>" class="card-img-top" alt="<?= e($song['title']) ?>">
+                    <a href="music_details.php?id=<?php echo $song['id']; ?>">
+                        <img src="<?php echo $cover; ?>" class="card-img-top" alt="<?php echo $song['title']; ?>">
                     </a>
 
                     <div class="card-body d-flex flex-column">
                         <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
                             <h5 class="card-title mb-0">
-                                <a href="music_details.php?id=<?= $song['id'] ?>"><?= e($song['title']) ?></a>
+                                <a href="music_details.php?id=<?php echo $song['id']; ?>"><?php echo $song['title']; ?></a>
                             </h5>
-                            <?php if (!empty($song['is_new'])) { ?>
+                            <?php if (isset($song['is_new']) && $song['is_new'] == 1) { ?>
                                 <span class="tag-new">NEW</span>
                             <?php } ?>
                         </div>
 
                         <p class="text-muted small mb-3">
                             Artist:
-                            <?php if (!empty($song['artist_id']) && !empty($song['artist_name'])) { ?>
-                                <a href="artist_details.php?id=<?= $song['artist_id'] ?>" class="link-accent">
-                                    <?= e($song['artist_name']) ?>
+                            <?php if (isset($song['artist_id']) && $song['artist_id'] != '' && isset($song['artist_name']) && $song['artist_name'] != '') { ?>
+                                <a href="artist_details.php?id=<?php echo $song['artist_id']; ?>" class="link-accent">
+                                    <?php echo $song['artist_name']; ?>
                                 </a>
                             <?php } else { ?>
-                                <?= e(isset($song['artist_name']) ? $song['artist_name'] : 'Unknown') ?>
+                                Unknown
                             <?php } ?>
                             <br>
                             Album:
-                            <?php if (!empty($song['album_id']) && !empty($song['album_name'])) { ?>
-                                <a href="album_details.php?id=<?= $song['album_id'] ?>" class="link-accent">
-                                    <?= e($song['album_name']) ?>
+                            <?php if (isset($song['album_id']) && $song['album_id'] != '' && isset($song['album_name']) && $song['album_name'] != '') { ?>
+                                <a href="album_details.php?id=<?php echo $song['album_id']; ?>" class="link-accent">
+                                    <?php echo $song['album_name']; ?>
                                 </a>
                             <?php } else { ?>
-                                <?= e(isset($song['album_name']) ? $song['album_name'] : 'Single') ?>
+                                Single
                             <?php } ?>
                             <br>
-                            Year: <?= e(!empty($song['release_year']) ? $song['release_year'] : 'N/A') ?>
-                            <?php if (!empty($song['genre_name'])) { ?>
-                                &middot; <?= e($song['genre_name']) ?>
+                            Year: <?php echo $releaseYear; ?>
+                            <?php if (isset($song['genre_name']) && $song['genre_name'] != '') { ?>
+                                &middot; <?php echo $song['genre_name']; ?>
                             <?php } ?>
                         </p>
 
-                        <?php if (!empty($song['music_file'])) { ?>
+                        <?php if (isset($song['music_file']) && $song['music_file'] != '') { ?>
                             <audio controls preload="none" class="w-100 mt-auto">
-                                <source src="<?= e($song['music_file']) ?>">
+                                <source src="<?php echo $song['music_file']; ?>">
                             </audio>
                         <?php } ?>
 
-                        <a href="music_details.php?id=<?= $song['id'] ?>" class="btn btn-primary w-100 mt-3">
+                        <a href="music_details.php?id=<?php echo $song['id']; ?>" class="btn btn-primary w-100 mt-3">
                             Details &amp; Reviews
                         </a>
                     </div>

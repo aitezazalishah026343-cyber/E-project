@@ -2,10 +2,20 @@
 include "config/db.php";
 include "includes/helpers.php";
 
+
 $settings = getSiteSettings($conn);
-$siteName = isset($settings['site_name']) ? $settings['site_name'] : 'SOUND Entertainment';
-$heroTitle = isset($settings['hero_title']) ? $settings['hero_title'] : "Music & Videos,\nAll in One Place.";
-$siteDescription = isset($settings['site_description']) ? $settings['site_description'] : 'Listen to new releases, watch music videos, and explore artists and albums.';
+$siteName = "SOUND Entertainment";
+if (isset($settings['site_name']) && $settings['site_name'] != "") {
+    $siteName = $settings['site_name'];
+}
+$heroTitle = "Music & Videos,\nAll in One Place.";
+if (isset($settings['hero_title']) && $settings['hero_title'] != "") {
+    $heroTitle = $settings['hero_title'];
+}
+$siteDescription = "Listen to new releases, watch music videos, and explore artists and albums.";
+if (isset($settings['site_description']) && $settings['site_description'] != "") {
+    $siteDescription = $settings['site_description'];
+}
 
 $pageTitle = $siteName;
 $basePath = "";
@@ -44,8 +54,8 @@ $artists = mysqli_query(
 ?>
 
 <section class="hero-banner">
-    <h1 class="mb-3"><?= nl2br(e($heroTitle)) ?></h1>
-    <p class="mb-4"><?= e($siteDescription) ?></p>
+    <h1 class="mb-3"><?php echo nl2br($heroTitle); ?></h1>
+    <p class="mb-4"><?php echo $siteDescription; ?></p>
 
     <form action="search.php" method="GET" class="row g-2 mb-4" style="max-width: 520px;">
         <div class="col-sm-8">
@@ -72,42 +82,47 @@ $artists = mysqli_query(
 <div class="row g-4 mb-5">
     <?php if ($music && mysqli_num_rows($music) > 0) { ?>
         <?php while ($row = mysqli_fetch_array($music)) { ?>
-            <?php $cover = !empty($row['cover_image']) ? $row['cover_image'] : 'assets/images/music-placeholder.svg'; ?>
+            <?php
+            $cover = "assets/images/music-placeholder.svg";
+            if (isset($row['cover_image']) && $row['cover_image'] != '') {
+                $cover = $row['cover_image'];
+            }
+            ?>
             <div class="col-sm-6 col-lg-3">
                 <div class="card card-item h-100 d-flex flex-column">
-                    <a href="music_details.php?id=<?= $row['id'] ?>">
-                        <img src="<?= e($cover) ?>" class="card-img-top" alt="<?= e($row['title']) ?>">
+                    <a href="music_details.php?id=<?php echo $row['id']; ?>">
+                        <img src="<?php echo $cover; ?>" class="card-img-top" alt="<?php echo $row['title']; ?>">
                     </a>
                     <div class="card-body d-flex flex-column">
                         <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
                             <h5 class="card-title mb-0">
-                                <a href="music_details.php?id=<?= $row['id'] ?>"><?= e($row['title']) ?></a>
+                                <a href="music_details.php?id=<?php echo $row['id']; ?>"><?php echo $row['title']; ?></a>
                             </h5>
-                            <?php if (!empty($row['is_new'])) { ?>
+                            <?php if (isset($row['is_new']) && $row['is_new'] == 1) { ?>
                                 <span class="tag-new">NEW</span>
                             <?php } ?>
                         </div>
 
                         <p class="text-muted small mb-3">
-                            <?php if (!empty($row['artist_id']) && !empty($row['artist_name'])) { ?>
-                                <a href="artist_details.php?id=<?= $row['artist_id'] ?>" class="link-accent">
-                                    <?= e($row['artist_name']) ?>
+                            <?php if (isset($row['artist_id']) && $row['artist_id'] != '' && isset($row['artist_name']) && $row['artist_name'] != '') { ?>
+                                <a href="artist_details.php?id=<?php echo $row['artist_id']; ?>" class="link-accent">
+                                    <?php echo $row['artist_name']; ?>
                                 </a>
                             <?php } else { ?>
-                                <?= e(isset($row['artist_name']) ? $row['artist_name'] : 'Unknown Artist') ?>
+                                Unknown Artist
                             <?php } ?>
-                            <?php if (!empty($row['release_year'])) { ?>
-                                &middot; <?= e($row['release_year']) ?>
+                            <?php if (isset($row['release_year']) && $row['release_year'] != '') { ?>
+                                &middot; <?php echo $row['release_year']; ?>
                             <?php } ?>
                         </p>
 
-                        <?php if (!empty($row['music_file'])) { ?>
+                        <?php if (isset($row['music_file']) && $row['music_file'] != '') { ?>
                             <audio controls preload="none" class="w-100 mt-auto">
-                                <source src="<?= e($row['music_file']) ?>">
+                                <source src="<?php echo $row['music_file']; ?>">
                             </audio>
                         <?php } ?>
 
-                        <a href="music_details.php?id=<?= $row['id'] ?>" class="btn btn-primary btn-sm mt-3">
+                        <a href="music_details.php?id=<?php echo $row['id']; ?>" class="btn btn-primary btn-sm mt-3">
                             Listen &amp; Review
                         </a>
                     </div>
@@ -129,36 +144,41 @@ $artists = mysqli_query(
 <div class="row g-4 mb-5">
     <?php if ($videos && mysqli_num_rows($videos) > 0) { ?>
         <?php while ($row = mysqli_fetch_array($videos)) { ?>
-            <?php $thumb = !empty($row['thumbnail']) ? $row['thumbnail'] : 'assets/images/video-placeholder.svg'; ?>
+            <?php
+            $thumb = "assets/images/video-placeholder.svg";
+            if (isset($row['thumbnail']) && $row['thumbnail'] != '') {
+                $thumb = $row['thumbnail'];
+            }
+            ?>
             <div class="col-sm-6 col-lg-3">
                 <div class="card card-item h-100 d-flex flex-column">
-                    <a href="video_details.php?id=<?= $row['id'] ?>">
-                        <img src="<?= e($thumb) ?>" class="card-img-top" alt="<?= e($row['title']) ?>">
+                    <a href="video_details.php?id=<?php echo $row['id']; ?>">
+                        <img src="<?php echo $thumb; ?>" class="card-img-top" alt="<?php echo $row['title']; ?>">
                     </a>
                     <div class="card-body d-flex flex-column">
                         <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
                             <h5 class="card-title mb-0">
-                                <a href="video_details.php?id=<?= $row['id'] ?>"><?= e($row['title']) ?></a>
+                                <a href="video_details.php?id=<?php echo $row['id']; ?>"><?php echo $row['title']; ?></a>
                             </h5>
-                            <?php if (!empty($row['is_new'])) { ?>
+                            <?php if (isset($row['is_new']) && $row['is_new'] == 1) { ?>
                                 <span class="tag-new">NEW</span>
                             <?php } ?>
                         </div>
 
                         <p class="text-muted small mb-3">
-                            <?php if (!empty($row['artist_id']) && !empty($row['artist_name'])) { ?>
-                                <a href="artist_details.php?id=<?= $row['artist_id'] ?>" class="link-accent">
-                                    <?= e($row['artist_name']) ?>
+                            <?php if (isset($row['artist_id']) && $row['artist_id'] != '' && isset($row['artist_name']) && $row['artist_name'] != '') { ?>
+                                <a href="artist_details.php?id=<?php echo $row['artist_id']; ?>" class="link-accent">
+                                    <?php echo $row['artist_name']; ?>
                                 </a>
                             <?php } else { ?>
-                                <?= e(isset($row['artist_name']) ? $row['artist_name'] : 'Unknown Artist') ?>
+                                Unknown Artist
                             <?php } ?>
-                            <?php if (!empty($row['release_year'])) { ?>
-                                &middot; <?= e($row['release_year']) ?>
+                            <?php if (isset($row['release_year']) && $row['release_year'] != '') { ?>
+                                &middot; <?php echo $row['release_year']; ?>
                             <?php } ?>
                         </p>
 
-                        <a href="video_details.php?id=<?= $row['id'] ?>" class="btn btn-primary btn-sm mt-auto">
+                        <a href="video_details.php?id=<?php echo $row['id']; ?>" class="btn btn-primary btn-sm mt-auto">
                             Watch Video
                         </a>
                     </div>
@@ -180,16 +200,21 @@ $artists = mysqli_query(
 <div class="row g-4">
     <?php if ($artists && mysqli_num_rows($artists) > 0) { ?>
         <?php while ($artist = mysqli_fetch_array($artists)) { ?>
-            <?php $img = !empty($artist['image']) ? $artist['image'] : 'assets/images/artist-placeholder.svg'; ?>
+            <?php
+            $img = "assets/images/artist-placeholder.svg";
+            if (isset($artist['image']) && $artist['image'] != '') {
+                $img = $artist['image'];
+            }
+            ?>
             <div class="col-sm-6 col-lg-3">
                 <div class="card card-item h-100 d-flex flex-column">
-                    <a href="artist_details.php?id=<?= $artist['id'] ?>">
-                        <img src="<?= e($img) ?>" class="card-img-top" alt="<?= e($artist['artist_name']) ?>">
+                    <a href="artist_details.php?id=<?php echo $artist['id']; ?>">
+                        <img src="<?php echo $img; ?>" class="card-img-top" alt="<?php echo $artist['artist_name']; ?>">
                     </a>
                     <div class="card-body d-flex flex-column">
-                        <h5 class="card-title mb-1"><?= e($artist['artist_name']) ?></h5>
-                        <p class="text-muted small mb-3"><?= $artist['total_songs'] ?> tracks</p>
-                        <a href="artist_details.php?id=<?= $artist['id'] ?>" class="btn btn-outline-light btn-sm mt-auto">
+                        <h5 class="card-title mb-1"><?php echo $artist['artist_name']; ?></h5>
+                        <p class="text-muted small mb-3"><?php echo $artist['total_songs']; ?> tracks</p>
+                        <a href="artist_details.php?id=<?php echo $artist['id']; ?>" class="btn btn-outline-light btn-sm mt-auto">
                             View Artist
                         </a>
                     </div>

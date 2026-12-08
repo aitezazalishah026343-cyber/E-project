@@ -5,16 +5,42 @@ $pageTitle = "Search - SOUND Entertainment";
 $basePath = "";
 include "includes/header.php";
 
-$keyword = isset($_GET['q']) ? $_GET['q'] : '';
-$typeFilter = isset($_GET['type']) ? $_GET['type'] : 'all';
-if ($typeFilter != 'all' && $typeFilter != 'music' && $typeFilter != 'video') {
-    $typeFilter = 'all';
+$keyword = "";
+if (isset($_GET['q'])) {
+    $keyword = $_GET['q'];
 }
-$artist = isset($_GET['artist']) && is_numeric($_GET['artist']) ? $_GET['artist'] : 0;
-$album = isset($_GET['album']) && is_numeric($_GET['album']) ? $_GET['album'] : 0;
-$year = isset($_GET['year']) ? $_GET['year'] : '';
-$genre = isset($_GET['genre']) && is_numeric($_GET['genre']) ? $_GET['genre'] : 0;
-$language = isset($_GET['language']) && is_numeric($_GET['language']) ? $_GET['language'] : 0;
+
+$typeFilter = "all";
+if (isset($_GET['type'])) {
+    if ($_GET['type'] == 'music' || $_GET['type'] == 'video') {
+        $typeFilter = $_GET['type'];
+    }
+}
+
+$artist = 0;
+if (isset($_GET['artist']) && is_numeric($_GET['artist'])) {
+    $artist = $_GET['artist'];
+}
+
+$album = 0;
+if (isset($_GET['album']) && is_numeric($_GET['album'])) {
+    $album = $_GET['album'];
+}
+
+$year = "";
+if (isset($_GET['year'])) {
+    $year = $_GET['year'];
+}
+
+$genre = 0;
+if (isset($_GET['genre']) && is_numeric($_GET['genre'])) {
+    $genre = $_GET['genre'];
+}
+
+$language = 0;
+if (isset($_GET['language']) && is_numeric($_GET['language'])) {
+    $language = $_GET['language'];
+}
 
 $artists = mysqli_query($conn, "SELECT id, artist_name FROM artists ORDER BY artist_name");
 $albums = mysqli_query($conn, "SELECT id, album_name FROM albums ORDER BY album_name");
@@ -101,15 +127,15 @@ if (!$results) {
         <div class="col-md-4">
             <label class="form-label">Keyword</label>
             <input type="text" name="q" class="form-control" placeholder="Song, video, artist..."
-                   value="<?= e($keyword) ?>">
+                   value="<?php echo $keyword; ?>">
         </div>
 
         <div class="col-md-4">
             <label class="form-label">Type</label>
             <select name="type" class="form-select">
-                <option value="all" <?= $typeFilter == 'all' ? 'selected' : '' ?>>All</option>
-                <option value="music" <?= $typeFilter == 'music' ? 'selected' : '' ?>>Music</option>
-                <option value="video" <?= $typeFilter == 'video' ? 'selected' : '' ?>>Videos</option>
+                <option value="all" <?php if ($typeFilter == 'all') { echo 'selected'; } ?>>All</option>
+                <option value="music" <?php if ($typeFilter == 'music') { echo 'selected'; } ?>>Music</option>
+                <option value="video" <?php if ($typeFilter == 'video') { echo 'selected'; } ?>>Videos</option>
             </select>
         </div>
 
@@ -119,8 +145,8 @@ if (!$results) {
                 <option value="0">All Artists</option>
                 <?php if ($artists) { ?>
                     <?php while ($a = mysqli_fetch_array($artists)) { ?>
-                        <option value="<?= $a['id'] ?>" <?= $artist == $a['id'] ? 'selected' : '' ?>>
-                            <?= e($a['artist_name']) ?>
+                        <option value="<?php echo $a['id']; ?>" <?php if ($artist == $a['id']) { echo 'selected'; } ?>>
+                            <?php echo $a['artist_name']; ?>
                         </option>
                     <?php } ?>
                 <?php } ?>
@@ -133,8 +159,8 @@ if (!$results) {
                 <option value="0">All Albums</option>
                 <?php if ($albums) { ?>
                     <?php while ($a = mysqli_fetch_array($albums)) { ?>
-                        <option value="<?= $a['id'] ?>" <?= $album == $a['id'] ? 'selected' : '' ?>>
-                            <?= e($a['album_name']) ?>
+                        <option value="<?php echo $a['id']; ?>" <?php if ($album == $a['id']) { echo 'selected'; } ?>>
+                            <?php echo $a['album_name']; ?>
                         </option>
                     <?php } ?>
                 <?php } ?>
@@ -144,7 +170,7 @@ if (!$results) {
         <div class="col-md-3">
             <label class="form-label">Year</label>
             <input type="number" name="year" class="form-control" min="1900" max="2155"
-                   placeholder="e.g. 2026" value="<?= e($year) ?>">
+                   placeholder="e.g. 2026" value="<?php echo $year; ?>">
         </div>
 
         <div class="col-md-3">
@@ -153,8 +179,8 @@ if (!$results) {
                 <option value="0">All Genres</option>
                 <?php if ($genres) { ?>
                     <?php while ($g = mysqli_fetch_array($genres)) { ?>
-                        <option value="<?= $g['id'] ?>" <?= $genre == $g['id'] ? 'selected' : '' ?>>
-                            <?= e($g['genre_name']) ?>
+                        <option value="<?php echo $g['id']; ?>" <?php if ($genre == $g['id']) { echo 'selected'; } ?>>
+                            <?php echo $g['genre_name']; ?>
                         </option>
                     <?php } ?>
                 <?php } ?>
@@ -167,8 +193,8 @@ if (!$results) {
                 <option value="0">All Languages</option>
                 <?php if ($languages) { ?>
                     <?php while ($l = mysqli_fetch_array($languages)) { ?>
-                        <option value="<?= $l['id'] ?>" <?= $language == $l['id'] ? 'selected' : '' ?>>
-                            <?= e($l['language_name']) ?>
+                        <option value="<?php echo $l['id']; ?>" <?php if ($language == $l['id']) { echo 'selected'; } ?>>
+                            <?php echo $l['language_name']; ?>
                         </option>
                     <?php } ?>
                 <?php } ?>
@@ -183,13 +209,13 @@ if (!$results) {
 </form>
 
 <?php if ($queryError != '') { ?>
-    <div class="alert alert-danger"><?= e($queryError) ?></div>
+    <div class="alert alert-danger"><?php echo $queryError; ?></div>
 <?php } ?>
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h3 class="mb-0">Results</h3>
     <?php if ($results) { ?>
-        <span class="text-muted small"><?= mysqli_num_rows($results) ?> found</span>
+        <span class="text-muted small"><?php echo mysqli_num_rows($results); ?> found</span>
     <?php } ?>
 </div>
 
@@ -198,64 +224,79 @@ if (!$results) {
         <?php while ($item = mysqli_fetch_array($results)) { ?>
             <?php
             $isMusic = ($item['type'] == 'music');
-            $detailUrl = ($isMusic ? 'music_details.php?id=' : 'video_details.php?id=') . $item['id'];
-            $fallback = $isMusic ? 'assets/images/music-placeholder.svg' : 'assets/images/video-placeholder.svg';
-            $img = !empty($item['thumb']) ? $item['thumb'] : $fallback;
+            if ($isMusic) {
+                $detailUrl = 'music_details.php?id=' . $item['id'];
+                $img = 'assets/images/music-placeholder.svg';
+            } else {
+                $detailUrl = 'video_details.php?id=' . $item['id'];
+                $img = 'assets/images/video-placeholder.svg';
+            }
+            if (isset($item['thumb']) && $item['thumb'] != '') {
+                $img = $item['thumb'];
+            }
+            $genreName = "N/A";
+            if (isset($item['genre_name']) && $item['genre_name'] != '') {
+                $genreName = $item['genre_name'];
+            }
+            $langName = "N/A";
+            if (isset($item['language_name']) && $item['language_name'] != '') {
+                $langName = $item['language_name'];
+            }
             ?>
             <div class="col-md-6 col-lg-4">
                 <div class="card card-item h-100 d-flex flex-column">
-                    <a href="<?= $detailUrl ?>">
-                        <img src="<?= e($img) ?>" class="card-img-top" alt="<?= e($item['title']) ?>">
+                    <a href="<?php echo $detailUrl; ?>">
+                        <img src="<?php echo $img; ?>" class="card-img-top" alt="<?php echo $item['title']; ?>">
                     </a>
                     <div class="card-body d-flex flex-column">
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="badge <?= $isMusic ? 'badge-accent' : 'bg-warning text-dark' ?>">
-                                <?= ucfirst($item['type']) ?>
+                            <span class="badge <?php if ($isMusic) { echo 'badge-accent'; } else { echo 'bg-warning text-dark'; } ?>">
+                                <?php echo ucfirst($item['type']); ?>
                             </span>
-                            <?php if (!empty($item['release_year'])) { ?>
-                                <span class="text-muted small"><?= e($item['release_year']) ?></span>
+                            <?php if (isset($item['release_year']) && $item['release_year'] != '') { ?>
+                                <span class="text-muted small"><?php echo $item['release_year']; ?></span>
                             <?php } ?>
                         </div>
 
                         <h5 class="card-title">
-                            <a href="<?= $detailUrl ?>"><?= e($item['title']) ?></a>
+                            <a href="<?php echo $detailUrl; ?>"><?php echo $item['title']; ?></a>
                         </h5>
 
                         <p class="text-muted small mb-3">
                             Artist:
-                            <?php if (!empty($item['artist_id']) && !empty($item['artist_name'])) { ?>
-                                <a href="artist_details.php?id=<?= $item['artist_id'] ?>" class="link-accent">
-                                    <?= e($item['artist_name']) ?>
+                            <?php if (isset($item['artist_id']) && $item['artist_id'] != '' && isset($item['artist_name']) && $item['artist_name'] != '') { ?>
+                                <a href="artist_details.php?id=<?php echo $item['artist_id']; ?>" class="link-accent">
+                                    <?php echo $item['artist_name']; ?>
                                 </a>
                             <?php } else { ?>
-                                <?= e(isset($item['artist_name']) ? $item['artist_name'] : 'Unknown') ?>
+                                Unknown
                             <?php } ?>
                             <br>
                             Album:
-                            <?php if (!empty($item['album_id']) && !empty($item['album_name'])) { ?>
-                                <a href="album_details.php?id=<?= $item['album_id'] ?>" class="link-accent">
-                                    <?= e($item['album_name']) ?>
+                            <?php if (isset($item['album_id']) && $item['album_id'] != '' && isset($item['album_name']) && $item['album_name'] != '') { ?>
+                                <a href="album_details.php?id=<?php echo $item['album_id']; ?>" class="link-accent">
+                                    <?php echo $item['album_name']; ?>
                                 </a>
                             <?php } else { ?>
-                                <?= e(isset($item['album_name']) ? $item['album_name'] : 'Single') ?>
+                                Single
                             <?php } ?>
                             <br>
-                            <?= e(isset($item['genre_name']) ? $item['genre_name'] : 'N/A') ?> &middot; <?= e(isset($item['language_name']) ? $item['language_name'] : 'N/A') ?>
+                            <?php echo $genreName; ?> &middot; <?php echo $langName; ?>
                         </p>
 
-                        <?php if (!empty($item['media_file'])) { ?>
+                        <?php if (isset($item['media_file']) && $item['media_file'] != '') { ?>
                             <?php if ($isMusic) { ?>
                                 <audio controls preload="none" class="w-100 mt-auto">
-                                    <source src="<?= e($item['media_file']) ?>">
+                                    <source src="<?php echo $item['media_file']; ?>">
                                 </audio>
                             <?php } else { ?>
                                 <video controls preload="none" class="w-100 mt-auto">
-                                    <source src="<?= e($item['media_file']) ?>">
+                                    <source src="<?php echo $item['media_file']; ?>">
                                 </video>
                             <?php } ?>
                         <?php } ?>
 
-                        <a href="<?= $detailUrl ?>" class="btn btn-primary w-100 mt-3">View Details</a>
+                        <a href="<?php echo $detailUrl; ?>" class="btn btn-primary w-100 mt-3">View Details</a>
                     </div>
                 </div>
             </div>

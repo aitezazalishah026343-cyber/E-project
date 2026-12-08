@@ -3,9 +3,12 @@ session_start();
 include "config/db.php";
 include "includes/helpers.php";
 
-$id = isset($_GET['id']) && is_numeric($_GET['id']) ? $_GET['id'] : 0;
-$music = false;
+$id = 0;
+if (isset($_GET['id']) && is_numeric($_GET['id'])) {
+    $id = $_GET['id'];
+}
 
+$music = false;
 if ($id > 0) {
     $res = mysqli_query(
         $conn,
@@ -29,14 +32,18 @@ if ($music && isset($_SESSION['role']) && $_SESSION['role'] == 'user') {
     $userId = $_SESSION['user_id'];
 
     if (isset($_POST['rate_btn'])) {
-        $ratingVal = isset($_POST['rating']) ? $_POST['rating'] : 0;
+        $ratingVal = 0;
+        if (isset($_POST['rating'])) {
+            $ratingVal = $_POST['rating'];
+        }
         if (is_numeric($ratingVal) && $ratingVal >= 1 && $ratingVal <= 5) {
-            $saveRating = mysqli_query(
-                $conn,
-                "INSERT INTO music_ratings (user_id, music_id, rating)
-                 VALUES ('$userId', '$id', '$ratingVal')
-                 ON DUPLICATE KEY UPDATE rating = VALUES(rating)"
-            );
+            $chkRating = mysqli_query($conn, "SELECT id FROM music_ratings WHERE user_id = '$userId' AND music_id = '$id'");
+            if ($chkRating && mysqli_num_rows($chkRating) > 0) {
+                $saveRating = mysqli_query($conn, "UPDATE music_ratings SET rating = '$ratingVal' WHERE user_id = '$userId' AND music_id = '$id'");
+            } else {
+                $saveRating = mysqli_query($conn, "INSERT INTO music_ratings (user_id, music_id, rating) VALUES ('$userId', '$id', '$ratingVal')");
+            }
+
             if ($saveRating) {
                 $feedback = "Rating saved!";
                 $feedbackType = "success";
@@ -49,15 +56,19 @@ if ($music && isset($_SESSION['role']) && $_SESSION['role'] == 'user') {
             $feedbackType = "danger";
         }
     } else if (isset($_POST['review_btn'])) {
-        $rawReview = isset($_POST['review']) ? $_POST['review'] : '';
+        $rawReview = "";
+        if (isset($_POST['review'])) {
+            $rawReview = $_POST['review'];
+        }
         $reviewText = mysqli_real_escape_string($conn, $rawReview);
         if ($rawReview != '' && strlen($rawReview) <= 2000) {
-            $saveReview = mysqli_query(
-                $conn,
-                "INSERT INTO music_reviews (user_id, music_id, review)
-                 VALUES ('$userId', '$id', '$reviewText')
-                 ON DUPLICATE KEY UPDATE review = VALUES(review)"
-            );
+            $chkReview = mysqli_query($conn, "SELECT id FROM music_reviews WHERE user_id = '$userId' AND music_id = '$id'");
+            if ($chkReview && mysqli_num_rows($chkReview) > 0) {
+                $saveReview = mysqli_query($conn, "UPDATE music_reviews SET review = '$reviewText' WHERE user_id = '$userId' AND music_id = '$id'");
+            } else {
+                $saveReview = mysqli_query($conn, "INSERT INTO music_reviews (user_id, music_id, review) VALUES ('$userId', '$id', '$reviewText')");
+            }
+
             if ($saveReview) {
                 $feedback = "Review saved!";
                 $feedbackType = "success";
@@ -72,11 +83,11 @@ if ($music && isset($_SESSION['role']) && $_SESSION['role'] == 'user') {
     }
 }
 
-$pageTitle = $music ? ($music['title'] . " - SOUND") : "Not Found - SOUND";
-$basePath = "";
-if (!$music) {
-    http_response_code(404);
+$pageTitle = "Not Found - SOUND";
+if ($music) {
+    $pageTitle = $music['title'] . " - SOUND";
 }
+$basePath = "";
 include "includes/header.php";
 
 if (!$music) {
@@ -89,7 +100,17 @@ if (!$music) {
 <?php
 } else {
     $ratingRes = mysqli_query($conn, "SELECT AVG(rating) AS avg_rating, COUNT(*) AS total FROM music_ratings WHERE music_id = '$id'");
-    $rating = $ratingRes ? mysqli_fetch_array($ratingRes) : array('avg_rating' => 0, 'total' => 0);
+    $avgVal = 0;
+    $totalRatings = 0;
+    if ($ratingRes && mysqli_num_rows($ratingRes) > 0) {
+        $ratingRow = mysqli_fetch_array($ratingRes);
+        if (isset($ratingRow['avg_rating']) && $ratingRow['avg_rating'] != "") {
+            $avgVal = $ratingRow['avg_rating'];
+        }
+        if (isset($ratingRow['total'])) {
+            $totalRatings = $ratingRow['total'];
+        }
+    }
 
     $reviews = mysqli_query(
         $conn,
@@ -118,9 +139,10 @@ if (!$music) {
         }
     }
 
-    $cover = !empty($music['cover_image']) ? $music['cover_image'] : 'assets/images/music-placeholder.svg';
-    $avgVal = isset($rating['avg_rating']) ? $rating['avg_rating'] : 0;
-    $totalRatings = isset($rating['total']) ? $rating['total'] : 0;
+    $cover = "assets/images/music-placeholder.svg";
+    if (isset($music['cover_image']) && $music['cover_image'] != '') {
+        $cover = $music['cover_image'];
+    }
 ?>
 
 <div class="mb-4 d-flex gap-2">
@@ -129,61 +151,61 @@ if (!$music) {
 </div>
 
 <?php if ($feedback != '') { ?>
-    <div class="alert alert-<?= e($feedbackType) ?>"><?= e($feedback) ?></div>
+    <div class="alert alert-<?php echo $feedbackType; ?>"><?php echo $feedback; ?></div>
 <?php } ?>
 
 <div class="card p-4 mb-4">
     <div class="row g-4 align-items-center">
         <div class="col-md-4">
-            <img src="<?= e($cover) ?>" class="img-fluid rounded w-100"
-                 style="max-height:290px;object-fit:cover" alt="<?= e($music['title']) ?>">
+            <img src="<?php echo $cover; ?>" class="img-fluid rounded w-100"
+                 style="max-height:290px;object-fit:cover" alt="<?php echo $music['title']; ?>">
         </div>
         <div class="col-md-8">
             <div class="d-flex align-items-center gap-2 mb-2">
-                <h1 class="fw-bold mb-0"><?= e($music['title']) ?></h1>
-                <?php if (!empty($music['is_new'])) { ?>
+                <h1 class="fw-bold mb-0"><?php echo $music['title']; ?></h1>
+                <?php if (isset($music['is_new']) && $music['is_new'] == 1) { ?>
                     <span class="tag-new">NEW</span>
                 <?php } ?>
             </div>
 
             <p class="text-muted mb-3">
                 Artist:
-                <?php if (!empty($music['artist_id']) && !empty($music['artist_name'])) { ?>
-                    <a href="artist_details.php?id=<?= $music['artist_id'] ?>" class="link-accent"><?= e($music['artist_name']) ?></a>
+                <?php if (isset($music['artist_id']) && $music['artist_id'] != '' && isset($music['artist_name']) && $music['artist_name'] != '') { ?>
+                    <a href="artist_details.php?id=<?php echo $music['artist_id']; ?>" class="link-accent"><?php echo $music['artist_name']; ?></a>
                 <?php } else { ?>
-                    <?= e(isset($music['artist_name']) ? $music['artist_name'] : 'Unknown') ?>
+                    Unknown
                 <?php } ?>
                 &middot;
                 Album:
-                <?php if (!empty($music['album_id']) && !empty($music['album_name'])) { ?>
-                    <a href="album_details.php?id=<?= $music['album_id'] ?>" class="link-accent"><?= e($music['album_name']) ?></a>
+                <?php if (isset($music['album_id']) && $music['album_id'] != '' && isset($music['album_name']) && $music['album_name'] != '') { ?>
+                    <a href="album_details.php?id=<?php echo $music['album_id']; ?>" class="link-accent"><?php echo $music['album_name']; ?></a>
                 <?php } else { ?>
-                    <?= e(isset($music['album_name']) ? $music['album_name'] : 'Single') ?>
+                    Single
                 <?php } ?>
             </p>
 
             <div class="d-flex flex-wrap gap-2 mb-3">
-                <?php if (!empty($music['release_year'])) { ?>
-                    <span class="badge bg-dark border border-secondary">Year: <?= e($music['release_year']) ?></span>
+                <?php if (isset($music['release_year']) && $music['release_year'] != '') { ?>
+                    <span class="badge bg-dark border border-secondary">Year: <?php echo $music['release_year']; ?></span>
                 <?php } ?>
-                <?php if (!empty($music['genre_name'])) { ?>
-                    <span class="badge bg-dark border border-secondary"><?= e($music['genre_name']) ?></span>
+                <?php if (isset($music['genre_name']) && $music['genre_name'] != '') { ?>
+                    <span class="badge bg-dark border border-secondary"><?php echo $music['genre_name']; ?></span>
                 <?php } ?>
-                <?php if (!empty($music['language_name'])) { ?>
-                    <span class="badge bg-dark border border-secondary"><?= e($music['language_name']) ?></span>
+                <?php if (isset($music['language_name']) && $music['language_name'] != '') { ?>
+                    <span class="badge bg-dark border border-secondary"><?php echo $music['language_name']; ?></span>
                 <?php } ?>
                 <span class="badge bg-warning text-dark">
-                    &#9733; <?= number_format((float)$avgVal, 1) ?> / 5 (<?= $totalRatings ?>)
+                    &#9733; <?php echo round($avgVal, 1); ?> / 5 (<?php echo $totalRatings; ?>)
                 </span>
             </div>
 
-            <?php if (!empty($music['description'])) { ?>
-                <p class="mb-3"><?= nl2br(e($music['description'])) ?></p>
+            <?php if (isset($music['description']) && $music['description'] != '') { ?>
+                <p class="mb-3"><?php echo nl2br($music['description']); ?></p>
             <?php } ?>
 
-            <?php if (!empty($music['music_file'])) { ?>
+            <?php if (isset($music['music_file']) && $music['music_file'] != '') { ?>
                 <audio controls class="w-100">
-                    <source src="<?= e($music['music_file']) ?>">
+                    <source src="<?php echo $music['music_file']; ?>">
                 </audio>
             <?php } ?>
         </div>
@@ -199,11 +221,11 @@ if (!$music) {
                     <label class="form-label">Your Rating</label>
                     <div class="d-flex gap-2">
                         <select name="rating" class="form-select" required>
-                            <option value="5" <?= $userRating == 5 ? 'selected' : '' ?>>5 - Excellent</option>
-                            <option value="4" <?= $userRating == 4 ? 'selected' : '' ?>>4 - Very Good</option>
-                            <option value="3" <?= $userRating == 3 ? 'selected' : '' ?>>3 - Good</option>
-                            <option value="2" <?= $userRating == 2 ? 'selected' : '' ?>>2 - Fair</option>
-                            <option value="1" <?= $userRating == 1 ? 'selected' : '' ?>>1 - Poor</option>
+                            <option value="5" <?php if ($userRating == 5) { echo 'selected'; } ?>>5 - Excellent</option>
+                            <option value="4" <?php if ($userRating == 4) { echo 'selected'; } ?>>4 - Very Good</option>
+                            <option value="3" <?php if ($userRating == 3) { echo 'selected'; } ?>>3 - Good</option>
+                            <option value="2" <?php if ($userRating == 2) { echo 'selected'; } ?>>2 - Fair</option>
+                            <option value="1" <?php if ($userRating == 1) { echo 'selected'; } ?>>1 - Poor</option>
                         </select>
                         <button type="submit" name="rate_btn" class="btn btn-primary text-nowrap">Save</button>
                     </div>
@@ -212,9 +234,15 @@ if (!$music) {
                 <form method="POST">
                     <label class="form-label">Your Review</label>
                     <textarea name="review" class="form-control mb-3" rows="4" maxlength="2000"
-                              placeholder="Write what you think..." required><?= e($userReview) ?></textarea>
+                              placeholder="Write what you think..." required><?php echo $userReview; ?></textarea>
                     <button type="submit" name="review_btn" class="btn btn-warning w-100">
-                        <?= $userReview != '' ? 'Update Review' : 'Post Review' ?>
+                        <?php
+                        if ($userReview != '') {
+                            echo 'Update Review';
+                        } else {
+                            echo 'Post Review';
+                        }
+                        ?>
                     </button>
                 </form>
             <?php } else if (isset($_SESSION['role']) && $_SESSION['role'] == 'admin') { ?>
@@ -237,12 +265,12 @@ if (!$music) {
                     <?php while ($review = mysqli_fetch_array($reviews)) { ?>
                         <div class="review-box">
                             <div class="d-flex justify-content-between align-items-center mb-1">
-                                <strong class="link-accent"><?= e($review['first_name'] . ' ' . $review['last_name']) ?></strong>
-                                <?php if (!empty($review['created_at'])) { ?>
-                                    <small class="text-muted"><?= e($review['created_at']) ?></small>
+                                <strong class="link-accent"><?php echo $review['first_name'] . ' ' . $review['last_name']; ?></strong>
+                                <?php if (isset($review['created_at']) && $review['created_at'] != '') { ?>
+                                    <small class="text-muted"><?php echo $review['created_at']; ?></small>
                                 <?php } ?>
                             </div>
-                            <p class="mb-0 small"><?= nl2br(e($review['review'])) ?></p>
+                            <p class="mb-0 small"><?php echo nl2br($review['review']); ?></p>
                         </div>
                     <?php } ?>
                 </div>

@@ -3,10 +3,23 @@ include "config/db.php";
 include "includes/helpers.php";
 
 $settings = getSiteSettings($conn);
-$siteName = isset($settings['site_name']) ? $settings['site_name'] : 'SOUND Entertainment';
-$contactEmail = isset($settings['contact_email']) ? $settings['contact_email'] : 'admin@sound.com';
-$contactSubtitle = isset($settings['contact_subtitle']) ? $settings['contact_subtitle'] : 'Questions, artist submissions, or feedback? Send us a note below.';
-$supportHours = isset($settings['support_hours']) ? $settings['support_hours'] : 'Monday - Saturday, 9:00 AM - 6:00 PM';
+
+$siteName = "SOUND Entertainment";
+if (isset($settings['site_name']) && $settings['site_name'] != "") {
+    $siteName = $settings['site_name'];
+}
+$contactEmail = "admin@sound.com";
+if (isset($settings['contact_email']) && $settings['contact_email'] != "") {
+    $contactEmail = $settings['contact_email'];
+}
+$contactSubtitle = "Questions, artist submissions, or feedback? Send us a note below.";
+if (isset($settings['contact_subtitle']) && $settings['contact_subtitle'] != "") {
+    $contactSubtitle = $settings['contact_subtitle'];
+}
+$supportHours = "Monday - Saturday, 9:00 AM - 6:00 PM";
+if (isset($settings['support_hours']) && $settings['support_hours'] != "") {
+    $supportHours = $settings['support_hours'];
+}
 
 $pageTitle = "Contact - " . $siteName;
 $basePath = "";
@@ -21,21 +34,18 @@ $messageText = "";
 
 if (isset($_SESSION['fName'], $_SESSION['lName']) && !isset($_POST['submit'])) {
     $name = $_SESSION['fName'] . ' ' . $_SESSION['lName'];
-    $email = isset($_SESSION['email']) ? $_SESSION['email'] : '';
+    if (isset($_SESSION['email'])) {
+        $email = $_SESSION['email'];
+    }
 }
 
 if (isset($_POST['submit'])) {
-    $name = isset($_POST['name']) ? $_POST['name'] : '';
-    $email = isset($_POST['email']) ? $_POST['email'] : '';
-    $subject = isset($_POST['subject']) ? $_POST['subject'] : '';
-    $messageText = isset($_POST['message']) ? $_POST['message'] : '';
+    $name = $_POST['name'];
+    $email = $_POST['email'];
+    $subject = $_POST['subject'];
+    $messageText = $_POST['message'];
 
-    if (
-        $name == '' || strlen($name) > 100 ||
-        !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 150 ||
-        $subject == '' || strlen($subject) > 200 ||
-        $messageText == ''
-    ) {
+    if ($name == '' || $email == '' || !strpos($email, '@') || $subject == '' || $messageText == '') {
         $message = "Please fill in all fields with a valid email address.";
         $messageType = "danger";
     } else {
@@ -64,7 +74,7 @@ if (isset($_POST['submit'])) {
 
 <div class="hero-banner py-4 px-4">
     <h1 class="mb-2">Contact Us</h1>
-    <p class="mb-0"><?= e($contactSubtitle) ?></p>
+    <p class="mb-0"><?php echo $contactSubtitle; ?></p>
 </div>
 
 <div class="row g-4">
@@ -77,12 +87,12 @@ if (isset($_POST['submit'])) {
 
             <div class="mb-3">
                 <div class="text-muted small">Email</div>
-                <a href="mailto:<?= e($contactEmail) ?>" class="link-accent fw-semibold"><?= e($contactEmail) ?></a>
+                <a href="mailto:<?php echo $contactEmail; ?>" class="link-accent fw-semibold"><?php echo $contactEmail; ?></a>
             </div>
 
             <div class="mb-4">
                 <div class="text-muted small">Support Hours</div>
-                <div><?= e($supportHours) ?></div>
+                <div><?php echo $supportHours; ?></div>
             </div>
 
             <div class="d-flex flex-wrap gap-2 mt-auto">
@@ -98,7 +108,7 @@ if (isset($_POST['submit'])) {
             <h4 class="mb-3">Send a Message</h4>
 
             <?php if ($message != '') { ?>
-                <div class="alert alert-<?= e($messageType) ?>"><?= e($message) ?></div>
+                <div class="alert alert-<?php echo $messageType; ?>"><?php echo $message; ?></div>
             <?php } ?>
 
             <form method="POST" action="contact.php">
@@ -106,25 +116,25 @@ if (isset($_POST['submit'])) {
                     <div class="col-md-6">
                         <label for="contactName" class="form-label">Name *</label>
                         <input type="text" id="contactName" name="name" class="form-control"
-                               maxlength="100" required placeholder="Your name" value="<?= e($name) ?>">
+                               maxlength="100" required placeholder="Your name" value="<?php echo $name; ?>">
                     </div>
 
                     <div class="col-md-6">
                         <label for="contactEmail" class="form-label">Email *</label>
                         <input type="email" id="contactEmail" name="email" class="form-control"
-                               maxlength="150" required placeholder="you@example.com" value="<?= e($email) ?>">
+                               maxlength="150" required placeholder="you@example.com" value="<?php echo $email; ?>">
                     </div>
 
                     <div class="col-12">
                         <label for="contactSubject" class="form-label">Subject *</label>
                         <input type="text" id="contactSubject" name="subject" class="form-control"
-                               maxlength="200" required placeholder="What is this regarding?" value="<?= e($subject) ?>">
+                               maxlength="200" required placeholder="What is this regarding?" value="<?php echo $subject; ?>">
                     </div>
 
                     <div class="col-12">
                         <label for="contactMessage" class="form-label">Message *</label>
                         <textarea id="contactMessage" name="message" class="form-control"
-                                  rows="5" required placeholder="Write your message..."><?= e($messageText) ?></textarea>
+                                  rows="5" required placeholder="Write your message..."><?php echo $messageText; ?></textarea>
                     </div>
 
                     <div class="col-12 d-flex flex-wrap gap-2 mt-2">

@@ -26,26 +26,31 @@ $result = mysqli_query($conn, $sql);
 <div class="row g-4">
     <?php if ($result && mysqli_num_rows($result) > 0) { ?>
         <?php while ($artist = mysqli_fetch_array($result)) { ?>
-            <?php $img = !empty($artist['image']) ? $artist['image'] : 'assets/images/artist-placeholder.svg'; ?>
+            <?php
+            $img = "assets/images/artist-placeholder.svg";
+            if (isset($artist['image']) && $artist['image'] != '') {
+                $img = $artist['image'];
+            }
+            ?>
             <div class="col-md-6 col-lg-4">
                 <div class="card card-item h-100 d-flex flex-column">
-                    <a href="artist_details.php?id=<?= $artist['id'] ?>">
-                        <img src="<?= e($img) ?>" class="card-img-top" alt="<?= e($artist['artist_name']) ?>">
+                    <a href="artist_details.php?id=<?php echo $artist['id']; ?>">
+                        <img src="<?php echo $img; ?>" class="card-img-top" alt="<?php echo $artist['artist_name']; ?>">
                     </a>
 
                     <div class="card-body d-flex flex-column">
-                        <h5 class="card-title mb-2"><?= e($artist['artist_name']) ?></h5>
+                        <h5 class="card-title mb-2"><?php echo $artist['artist_name']; ?></h5>
                         <p class="text-muted small mb-2">
-                            <?= $artist['total_songs'] ?> Songs &middot;
-                            <?= $artist['total_videos'] ?> Videos &middot;
-                            <?= $artist['total_albums'] ?> Albums
+                            <?php echo $artist['total_songs']; ?> Songs &middot;
+                            <?php echo $artist['total_videos']; ?> Videos &middot;
+                            <?php echo $artist['total_albums']; ?> Albums
                         </p>
 
-                        <?php if (!empty($artist['description'])) { ?>
-                            <p class="text-muted small mb-3"><?= e(textSnippet($artist['description'], 115)) ?></p>
+                        <?php if (isset($artist['description']) && $artist['description'] != '') { ?>
+                            <p class="text-muted small mb-3"><?php echo shortText($artist['description'], 115); ?></p>
                         <?php } ?>
 
-                        <a href="artist_details.php?id=<?= $artist['id'] ?>" class="btn btn-primary mt-auto w-100">
+                        <a href="artist_details.php?id=<?php echo $artist['id']; ?>" class="btn btn-primary mt-auto w-100">
                             Explore Artist
                         </a>
                     </div>
