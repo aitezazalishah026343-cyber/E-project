@@ -1,7 +1,6 @@
 <?php
 session_start();
 include "config/db.php";
-include "includes/helpers.php";
 
 if (isset($_SESSION['role'])) {
     if ($_SESSION['role'] == 'admin') {
@@ -90,105 +89,102 @@ if (isset($_POST['submit'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Register - SOUND Entertainment</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Roboto:wght@500;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
-        :root {
-            --bg-dark: #0b0d13;
-            --card-bg: #131722;
-            --input-bg: #1a2030;
-            --border-subtle: rgba(255, 255, 255, 0.09);
-            --accent: #7c5cff;
-            --accent-hover: #6847f5;
-            --text-muted: #9aa3b8;
-        }
-
         body {
             min-height: 100vh;
-            background: radial-gradient(circle at top, rgba(124, 92, 255, 0.16), transparent 45%), var(--bg-dark);
-            color: #f3f5fa;
+            background-color: #000000;
+            color: #6C7293;
+            font-family: "Open Sans", sans-serif;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 2rem 1rem;
+            padding: 32px 16px;
+        }
+
+        h1, h2, h3, .h3 {
+            font-family: "Roboto", sans-serif;
+            font-weight: 700;
+            color: #ffffff;
         }
 
         .auth-card {
             width: 100%;
             max-width: 540px;
-            background: var(--card-bg);
-            border: 1px solid var(--border-subtle);
-            border-radius: 16px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+            background-color: #191C24;
+            border: 1px solid #000000;
+            border-radius: 5px;
         }
 
         .brand-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
+            display: inline-block;
+            font-family: "Roboto", sans-serif;
             font-weight: 700;
-            letter-spacing: 0.08em;
-            font-size: 0.85rem;
-            color: #b8a6ff;
-            background: rgba(124, 92, 255, 0.12);
-            border: 1px solid rgba(124, 92, 255, 0.28);
-            padding: 0.35rem 0.75rem;
-            border-radius: 999px;
+            letter-spacing: 1px;
+            font-size: 13px;
+            color: #EB1616;
+            background-color: #000000;
+            border: 1px solid #EB1616;
+            padding: 6px 14px;
+            border-radius: 20px;
         }
 
         .form-label {
-            font-size: 0.875rem;
+            font-size: 14px;
             font-weight: 500;
-            color: #d6dce9;
+            color: #ffffff;
         }
 
         .form-control {
-            background-color: var(--input-bg);
-            border: 1px solid var(--border-subtle);
-            color: #ffffff;
-            padding: 0.65rem 0.85rem;
-            border-radius: 10px;
+            background-color: #000000;
+            border: 1px solid #000000;
+            color: #6C7293;
+            padding: 10px 12px;
+            border-radius: 5px;
         }
 
         .form-control:focus {
-            background-color: var(--input-bg);
+            background-color: #000000;
             color: #ffffff;
-            border-color: var(--accent);
-            box-shadow: 0 0 0 0.2rem rgba(124, 92, 255, 0.2);
+            border-color: #f58b8b;
+            box-shadow: 0 0 0 .25rem rgba(235, 22, 22, 0.25);
         }
 
         .form-control::placeholder {
-            color: #6f7891;
+            color: #6C7293;
         }
 
         .text-muted-custom {
-            color: var(--text-muted);
+            color: #6C7293;
         }
 
         .btn-accent {
-            background-color: var(--accent);
-            border: none;
-            color: #fff;
+            background-color: #EB1616;
+            border: 1px solid #EB1616;
+            color: #ffffff;
             font-weight: 600;
-            border-radius: 10px;
-            transition: background-color 0.15s ease, transform 0.1s ease;
+            border-radius: 5px;
+            transition: .5s;
         }
 
-        .btn-accent:hover {
-            background-color: var(--accent-hover);
-            color: #fff;
-        }
-
-        .btn-accent:active {
-            transform: scale(0.99);
+        .btn-accent:hover,
+        .btn-accent:focus {
+            background-color: #c81313;
+            border-color: #bc1212;
+            color: #ffffff;
+            box-shadow: 0 0 0 .25rem rgba(238, 57, 57, 0.5);
         }
 
         .link-accent {
-            color: #a893ff;
+            color: #EB1616;
             text-decoration: none;
         }
 
         .link-accent:hover {
-            color: #c4b5ff;
+            color: #bc1212;
             text-decoration: underline;
         }
     </style>

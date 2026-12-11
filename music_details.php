@@ -1,7 +1,6 @@
 <?php
 session_start();
 include "config/db.php";
-include "includes/helpers.php";
 
 $id = 0;
 if (isset($_GET['id']) && is_numeric($_GET['id'])) {
@@ -83,11 +82,6 @@ if ($music && isset($_SESSION['role']) && $_SESSION['role'] == 'user') {
     }
 }
 
-$pageTitle = "Not Found - SOUND";
-if ($music) {
-    $pageTitle = $music['title'] . " - SOUND";
-}
-$basePath = "";
 include "includes/header.php";
 
 if (!$music) {

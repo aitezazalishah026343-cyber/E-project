@@ -1,8 +1,5 @@
 <?php
 include "config/db.php";
-
-$pageTitle = "Music - SOUND Entertainment";
-$basePath = "";
 include "includes/header.php";
 
 $sql = "SELECT m.*, a.artist_name, al.album_name, g.genre_name

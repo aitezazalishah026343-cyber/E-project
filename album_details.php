@@ -20,11 +20,6 @@ if ($id > 0) {
     }
 }
 
-$pageTitle = "Not Found - SOUND";
-if ($album) {
-    $pageTitle = $album['album_name'] . " - SOUND";
-}
-$basePath = "";
 include "includes/header.php";
 
 if (!$album) {

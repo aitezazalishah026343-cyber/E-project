@@ -1,13 +1,14 @@
 <?php
 include "config/db.php";
-include "includes/helpers.php";
 
-
-$settings = getSiteSettings($conn);
-$siteName = "SOUND Entertainment";
-if (isset($settings['site_name']) && $settings['site_name'] != "") {
-    $siteName = $settings['site_name'];
+$settings = array();
+$settingsRes = mysqli_query($conn, "SELECT setting_name, setting_value FROM site_settings");
+if ($settingsRes) {
+    while ($settingsRow = mysqli_fetch_array($settingsRes)) {
+        $settings[$settingsRow['setting_name']] = $settingsRow['setting_value'];
+    }
 }
+
 $heroTitle = "Music & Videos,\nAll in One Place.";
 if (isset($settings['hero_title']) && $settings['hero_title'] != "") {
     $heroTitle = $settings['hero_title'];
@@ -17,8 +18,6 @@ if (isset($settings['site_description']) && $settings['site_description'] != "")
     $siteDescription = $settings['site_description'];
 }
 
-$pageTitle = $siteName;
-$basePath = "";
 include "includes/header.php";
 
 if (isset($_GET['registered'])) {

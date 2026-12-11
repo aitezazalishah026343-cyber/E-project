@@ -1,13 +1,14 @@
 <?php
 include "config/db.php";
-include "includes/helpers.php";
 
-$settings = getSiteSettings($conn);
-
-$siteName = "SOUND Entertainment";
-if (isset($settings['site_name']) && $settings['site_name'] != "") {
-    $siteName = $settings['site_name'];
+$settings = array();
+$settingsRes = mysqli_query($conn, "SELECT setting_name, setting_value FROM site_settings");
+if ($settingsRes) {
+    while ($settingsRow = mysqli_fetch_array($settingsRes)) {
+        $settings[$settingsRow['setting_name']] = $settingsRow['setting_value'];
+    }
 }
+
 $contactEmail = "admin@sound.com";
 if (isset($settings['contact_email']) && $settings['contact_email'] != "") {
     $contactEmail = $settings['contact_email'];
@@ -21,8 +22,6 @@ if (isset($settings['support_hours']) && $settings['support_hours'] != "") {
     $supportHours = $settings['support_hours'];
 }
 
-$pageTitle = "Contact - " . $siteName;
-$basePath = "";
 include "includes/header.php";
 
 $message = "";

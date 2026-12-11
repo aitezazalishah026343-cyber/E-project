@@ -1,8 +1,5 @@
 <?php
 include "config/db.php";
-
-$pageTitle = "Artists - SOUND Entertainment";
-$basePath = "";
 include "includes/header.php";
 
 $sql = "SELECT a.*,
@@ -47,7 +44,13 @@ $result = mysqli_query($conn, $sql);
                         </p>
 
                         <?php if (isset($artist['description']) && $artist['description'] != '') { ?>
-                            <p class="text-muted small mb-3"><?php echo shortText($artist['description'], 115); ?></p>
+                            <?php
+                            $shortDesc = $artist['description'];
+                            if (strlen($shortDesc) > 115) {
+                                $shortDesc = substr($shortDesc, 0, 112) . '...';
+                            }
+                            ?>
+                            <p class="text-muted small mb-3"><?php echo $shortDesc; ?></p>
                         <?php } ?>
 
                         <a href="artist_details.php?id=<?php echo $artist['id']; ?>" class="btn btn-primary mt-auto w-100">

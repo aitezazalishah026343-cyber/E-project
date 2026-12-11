@@ -1,7 +1,11 @@
 <?php
+session_start();
 include "config/db.php";
-include "includes/helpers.php";
-requireLogin("login.php");
+
+if (!isset($_SESSION['user_id'])) {
+    header("Location: login.php");
+    die();
+}
 
 $message = "";
 $messageType = "danger";
@@ -48,13 +52,6 @@ if (isset($_POST['submit'])) {
 }
 
 $isAdmin = (isset($_SESSION['role']) && $_SESSION['role'] == 'admin');
-$pageTitle = "Change Password - SOUND";
-$basePath = "";
-if ($isAdmin) {
-    $activePage = "dashboard";
-} else {
-    $activePage = "account";
-}
 include "includes/header.php";
 ?>
 
@@ -64,7 +61,7 @@ include "includes/header.php";
             <h2 class="mb-4">Change Password</h2>
 
             <?php if ($message != '') { ?>
-                <div class="alert alert-<?= e($messageType) ?>"><?= e($message) ?></div>
+                <div class="alert alert-<?php echo $messageType; ?>"><?php echo $message; ?></div>
             <?php } ?>
 
             <form method="POST">

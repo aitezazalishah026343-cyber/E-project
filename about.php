@@ -1,8 +1,13 @@
 <?php
 include "config/db.php";
-include "includes/helpers.php";
 
-$settings = getSiteSettings($conn);
+$settings = array();
+$settingsRes = mysqli_query($conn, "SELECT setting_name, setting_value FROM site_settings");
+if ($settingsRes) {
+    while ($settingsRow = mysqli_fetch_array($settingsRes)) {
+        $settings[$settingsRow['setting_name']] = $settingsRow['setting_value'];
+    }
+}
 
 $siteName = "SOUND Entertainment";
 if (isset($settings['site_name']) && $settings['site_name'] != "") {
@@ -24,8 +29,6 @@ if (isset($settings['about_our_goal']) && $settings['about_our_goal'] != "") {
     $ourGoal = $settings['about_our_goal'];
 }
 
-$pageTitle = "About - " . $siteName;
-$basePath = "";
 include "includes/header.php";
 ?>
 

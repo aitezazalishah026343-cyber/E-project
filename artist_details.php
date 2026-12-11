@@ -14,11 +14,6 @@ if ($id > 0) {
     }
 }
 
-$pageTitle = "Not Found - SOUND";
-if ($artist) {
-    $pageTitle = $artist['artist_name'] . " - SOUND";
-}
-$basePath = "";
 include "includes/header.php";
 
 if (!$artist) {

@@ -1,8 +1,5 @@
 <?php
 include "config/db.php";
-
-$pageTitle = "Search - SOUND Entertainment";
-$basePath = "";
 include "includes/header.php";
 
 $keyword = "";
